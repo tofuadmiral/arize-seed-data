@@ -107,7 +107,7 @@ EXAMPLES = [
 
 EXPERIMENTS = [
     {
-        "name": "baseline-prompt-v1-gpt-4o-mini",
+        "name": "v1-baseline-mini",
         "model": "gpt-4o-mini",
         "prompt_version": "v1",
         "temperature": 0.7,
@@ -121,7 +121,7 @@ EXPERIMENTS = [
         },
     },
     {
-        "name": "policy-context-prompt-v2-gpt-4o-mini",
+        "name": "v2-policy-context-mini",
         "model": "gpt-4o-mini",
         "prompt_version": "v2",
         "temperature": 0.2,
@@ -135,7 +135,7 @@ EXPERIMENTS = [
         },
     },
     {
-        "name": "policy-context-prompt-v2-gpt-4o",
+        "name": "v2-policy-context-gpt-4o",
         "model": "gpt-4o",
         "prompt_version": "v2",
         "temperature": 0.2,
@@ -149,7 +149,7 @@ EXPERIMENTS = [
         },
     },
     {
-        "name": "concise-prompt-v3-gpt-4o-mini",
+        "name": "v3-concise-mini",
         "model": "gpt-4o-mini",
         "prompt_version": "v3",
         "temperature": 0.2,
