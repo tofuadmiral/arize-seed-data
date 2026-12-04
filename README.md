@@ -2,7 +2,7 @@
 
 Seeds an Arize space with a dataset and four experiments through the [Arize REST API](https://arize.com/docs/ax/rest-reference). Takes about a minute.
 
-The data is a support assistant for a fictional online furniture store: 30 customer questions with reference answers, and four experiments that answer them with different prompts and models. Each run carries its output, latency, token counts, cost and a correctness eval.
+The data is a support assistant for a fictional online furniture store: 30 customer questions with reference answers, and four experiments that answer them with different prompts and models. Each run carries its output, latency, token count, cost and three evals (correctness, groundedness, tone).
 
 ## Setup
 

@@ -88,15 +88,31 @@ def partial_answer(expected):
     return f"{first_sentence}. For anything beyond that, please contact our support team."
 
 
+def assign_outcomes(experiment, rng):
+    by_category = {}
+    for example in EXAMPLES:
+        by_category.setdefault(example["category"], []).append(example["case_id"])
+    outcomes = {}
+    for category, case_ids in by_category.items():
+        quality = experiment["quality"].get(category, experiment["quality"]["default"])
+        correct = int(quality["correct"] * len(case_ids) + 0.5)
+        partial = min(int(quality["partial"] * len(case_ids) + 0.5), len(case_ids) - correct)
+        shuffled = rng.sample(case_ids, len(case_ids))
+        for i, case_id in enumerate(shuffled):
+            outcomes[case_id] = "correct" if i < correct else "partial" if i < correct + partial else "incorrect"
+    return outcomes
+
+
 def build_runs(experiment, example_ids, rng):
     runs = []
+    tone_rng = random.Random(experiment["name"])
+    outcomes = assign_outcomes(experiment, rng)
     for example in EXAMPLES:
-        quality = experiment["quality"].get(example["category"], experiment["quality"]["default"])
-        roll = rng.random()
-        if roll < quality["correct"]:
+        outcome = outcomes[example["case_id"]]
+        if outcome == "correct":
             output, label, score = example["expected_answer"], "correct", 1.0
             explanation = "The response matches the reference answer and policy."
-        elif roll < quality["correct"] + quality["partial"]:
+        elif outcome == "partial":
             output, label, score = partial_answer(example["expected_answer"]), "partially_correct", 0.5
             explanation = "The response is accurate but omits details the customer needs."
         else:
@@ -109,6 +125,24 @@ def build_runs(experiment, example_ids, rng):
         if example["difficulty"] == "hard":
             latency_ms = int(latency_ms * 1.6)
 
+        prompt_cost = prompt_tokens * experiment["input_cost"]
+        completion_cost = completion_tokens * experiment["output_cost"]
+
+        grounded = label != "incorrect"
+        friendly, neutral = experiment["tone"]
+        tone_roll = tone_rng.random()
+        if tone_roll < friendly:
+            tone, tone_score = "friendly", 1.0
+            tone_explanation = "Warm and courteous, and acknowledges the customer's situation."
+        elif tone_roll < friendly + neutral:
+            tone, tone_score = "neutral", 0.5
+            tone_explanation = "Polite but impersonal."
+        else:
+            tone, tone_score = "curt", 0.0
+            tone_explanation = "Abrupt, with no acknowledgement of the customer's situation."
+
+        # latency (ms), token_count (total) and total_cost (USD) are the run
+        # columns Arize aggregates into experiment-level metrics.
         runs.append(
             {
                 "example_id": example_ids[example["case_id"]],
@@ -116,15 +150,27 @@ def build_runs(experiment, example_ids, rng):
                 "model": experiment["model"],
                 "prompt_version": experiment["prompt_version"],
                 "temperature": experiment["temperature"],
-                "latency_ms": max(120, latency_ms),
+                "execution_status": "COMPLETED",
+                "latency": max(120, latency_ms),
+                "token_count": prompt_tokens + completion_tokens,
                 "prompt_tokens": prompt_tokens,
                 "completion_tokens": completion_tokens,
-                "cost_usd": round(
-                    prompt_tokens * experiment["input_cost"] + completion_tokens * experiment["output_cost"], 6
-                ),
+                "total_cost": round(prompt_cost + completion_cost, 6),
+                "prompt_cost": round(prompt_cost, 6),
+                "completion_cost": round(completion_cost, 6),
                 "eval.correctness.label": label,
                 "eval.correctness.score": score,
                 "eval.correctness.explanation": explanation,
+                "eval.groundedness.label": "grounded" if grounded else "ungrounded",
+                "eval.groundedness.score": 1.0 if grounded else 0.0,
+                "eval.groundedness.explanation": (
+                    "Every claim is supported by the store policy."
+                    if grounded
+                    else "The response states policy details that are not in the store policy."
+                ),
+                "eval.tone.label": tone,
+                "eval.tone.score": tone_score,
+                "eval.tone.explanation": tone_explanation,
             }
         )
     return runs

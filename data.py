@@ -108,6 +108,7 @@ EXAMPLES = [
 EXPERIMENTS = [
     {
         "name": "v1-baseline-mini",
+        "tone": (0.55, 0.35),
         "model": "gpt-4o-mini",
         "prompt_version": "v1",
         "temperature": 0.7,
@@ -116,12 +117,13 @@ EXPERIMENTS = [
         "input_cost": 0.15e-6,
         "output_cost": 0.60e-6,
         "quality": {
-            "default": {"correct": 0.60, "partial": 0.25},
+            "default": {"correct": 0.50, "partial": 0.33},
             "refunds": {"correct": 0.70, "partial": 0.20},
         },
     },
     {
         "name": "v2-policy-context-mini",
+        "tone": (0.7, 0.25),
         "model": "gpt-4o-mini",
         "prompt_version": "v2",
         "temperature": 0.2,
@@ -136,6 +138,7 @@ EXPERIMENTS = [
     },
     {
         "name": "v2-policy-context-gpt-4o",
+        "tone": (0.85, 0.13),
         "model": "gpt-4o",
         "prompt_version": "v2",
         "temperature": 0.2,
@@ -144,12 +147,13 @@ EXPERIMENTS = [
         "input_cost": 2.50e-6,
         "output_cost": 10.00e-6,
         "quality": {
-            "default": {"correct": 0.92, "partial": 0.06},
+            "default": {"correct": 0.85, "partial": 0.15},
             "refunds": {"correct": 0.80, "partial": 0.15},
         },
     },
     {
         "name": "v3-concise-mini",
+        "tone": (0.15, 0.4),
         "model": "gpt-4o-mini",
         "prompt_version": "v3",
         "temperature": 0.2,
@@ -158,8 +162,8 @@ EXPERIMENTS = [
         "input_cost": 0.15e-6,
         "output_cost": 0.60e-6,
         "quality": {
-            "default": {"correct": 0.70, "partial": 0.28},
-            "refunds": {"correct": 0.75, "partial": 0.22},
+            "default": {"correct": 0.50, "partial": 0.50},
+            "refunds": {"correct": 0.67, "partial": 0.33},
         },
     },
 ]
